@@ -1,0 +1,19 @@
+{
+	"node": "n8n-nodes-thejobsapi.theJobsApi",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Miscellaneous"],
+	"alias": ["jobs", "job search", "job postings", "job board", "recruiting", "careers", "hiring"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://thejobsapi.com/docs/authentication"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://thejobsapi.com/integrations/n8n"
+			}
+		]
+	}
+}

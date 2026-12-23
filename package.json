@@ -1,0 +1,64 @@
+{
+	"name": "n8n-nodes-thejobsapi",
+	"version": "0.1.0",
+	"description": "n8n community node for The Jobs API: search job postings in the United States, Canada, the United Kingdom, Australia and Germany",
+	"license": "MIT",
+	"homepage": "https://thejobsapi.com/integrations/n8n",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"thejobsapi",
+		"the jobs api",
+		"jobs",
+		"job search",
+		"job postings",
+		"job board",
+		"recruiting",
+		"ats"
+	],
+	"author": {
+		"name": "The Jobs API",
+		"email": "contact@thejobsapi.com",
+		"url": "https://thejobsapi.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/thejobsapi/n8n-nodes-thejobsapi.git"
+	},
+	"bugs": {
+		"url": "https://github.com/thejobsapi/n8n-nodes-thejobsapi/issues"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease",
+		"test": "n8n-node build && node --test \"test/**/*.test.js\""
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/TheJobsApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/TheJobsApi/TheJobsApi.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "*",
+		"eslint": "9.39.4",
+		"prettier": "3.8.3",
+		"release-it": "21.2.0",
+		"typescript": "5.9.3"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}

@@ -1,0 +1,41 @@
+{
+	"name": "The Jobs API · New remote software jobs in Canada",
+	"nodes": [
+		{
+			"parameters": {},
+			"id": "5a1c2f0e-6b1d-4c57-9a3e-1f2d3c4b5a60",
+			"name": "When clicking ‘Execute workflow’",
+			"type": "n8n-nodes-base.manualTrigger",
+			"typeVersion": 1,
+			"position": [0, 0]
+		},
+		{
+			"parameters": {
+				"resource": "job",
+				"operation": "search",
+				"country": "CA",
+				"query": "\"software engineer\" OR \"software developer\"",
+				"returnAll": false,
+				"limit": 20,
+				"filters": {
+					"remote": true,
+					"window": "24h"
+				},
+				"options": {}
+			},
+			"id": "8d4e7b21-3f6a-4e0b-b2c9-7a6f5e4d3c21",
+			"name": "Search jobs",
+			"type": "n8n-nodes-thejobsapi.theJobsApi",
+			"typeVersion": 1,
+			"position": [220, 0]
+		}
+	],
+	"connections": {
+		"When clicking ‘Execute workflow’": {
+			"main": [[{ "node": "Search jobs", "type": "main", "index": 0 }]]
+		}
+	},
+	"active": false,
+	"settings": {},
+	"pinData": {}
+}
