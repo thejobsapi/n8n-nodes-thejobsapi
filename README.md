@@ -1,8 +1,8 @@
 # n8n-nodes-thejobsapi
 
-This is an n8n community node. It lets you use [The Jobs API](https://thejobsapi.com) in your n8n workflows.
+Use The [Jobs API](https://thejobsapi.com) in n8n to search active job postings or retrieve a job by ID.
 
-[The Jobs API](https://thejobsapi.com) is a job-data API: it returns active job postings in the United States, Canada, the United Kingdom, Australia and Germany, collected from employer career sites and hiring systems, with the original posting link, locations, job types and the salary when the employer states one.
+The node covers the United States, Canada, the United Kingdom, Australia and Germany. Each result includes a link to the original posting on the employer's career site or hiring system, along with location, job type and salary when available.
 
 The Jobs API is a paid service with a [14-day free trial](https://thejobsapi.com/sign-up) (no card needed). See [pricing](https://thejobsapi.com/pricing) for the plans. This node is built and maintained by The Jobs API.
 
