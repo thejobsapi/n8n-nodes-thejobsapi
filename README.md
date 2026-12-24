@@ -20,7 +20,7 @@ The Jobs API is a paid service with a [14-day free trial](https://thejobsapi.com
 
 ## Installation
 
-Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation. The package name is `n8n-nodes-thejobsapi`.
+Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation. The package name is `@thejobsapi/n8n-nodes-thejobsapi`.
 
 ## Operations
 
@@ -39,9 +39,15 @@ Each job is returned as its own n8n item, in the shape described in the [job sea
 
 n8n sends the key in the `Authorization: Bearer` header, as described in the [authentication guide](https://thejobsapi.com/docs/authentication). When you save the credential, n8n tests it with one request to `GET /v1/stats`, which returns no job records.
 
+### n8n Cloud permission
+
+The Jobs API expressly permits customers to let n8n Cloud store their API key as a secret credential in their workspace and use it on their behalf to run this node. This is a specific exception to the own-server and key-sharing restrictions in sections 3 and 9 of [The Jobs API terms](https://thejobsapi.com/terms). All other terms still apply.
+
+Use a dedicated key for n8n. To stop access, [revoke the key](https://thejobsapi.com/dashboard/keys) and remove the credential from n8n.
+
 ## Compatibility
 
-Developed against `n8n-workflow` 3.7.3 with `@n8n/node-cli` 1.7.4. The package has no run-time dependencies.
+Tested on self-hosted n8n 2.50.19 with live credential validation, Search and Get. Developed against `n8n-workflow` 3.7.3 with `@n8n/node-cli` 1.7.4. The package has no run-time dependencies.
 
 ## Usage
 
@@ -99,7 +105,7 @@ The node is marked as usable as a tool, so an n8n AI Agent can search jobs or lo
 
 ## Example workflow
 
-[`examples/search-new-jobs.json`](examples/search-new-jobs.json) searches for remote software engineering jobs in Canada first seen in the last 24 hours. Import it in n8n (**Workflows → Import from File**), choose your credential on the node and run it.
+[`examples/search-new-jobs.json`](https://github.com/thejobsapi/n8n-nodes-thejobsapi/blob/main/examples/search-new-jobs.json) searches for remote software engineering jobs in Canada first seen in the last 24 hours. Import it in n8n (**Workflows → Import from File**), choose your credential on the node and run it.
 
 More ideas, including a scheduled feed of new jobs into a sheet or database, are on [The Jobs API n8n page](https://thejobsapi.com/integrations/n8n).
 

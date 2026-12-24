@@ -1,5 +1,5 @@
 {
-	"node": "n8n-nodes-thejobsapi.theJobsApi",
+	"node": "@thejobsapi/n8n-nodes-thejobsapi.theJobsApi",
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
 	"categories": ["Miscellaneous"],

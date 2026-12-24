@@ -80,7 +80,7 @@ function createContext({
 		getNode: () => ({
 			id: '1',
 			name: 'The Jobs API',
-			type: 'n8n-nodes-thejobsapi.theJobsApi',
+			type: '@thejobsapi/n8n-nodes-thejobsapi.theJobsApi',
 			typeVersion: 1,
 			position: [0, 0],
 			parameters: {},

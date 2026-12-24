@@ -25,7 +25,7 @@
 			},
 			"id": "8d4e7b21-3f6a-4e0b-b2c9-7a6f5e4d3c21",
 			"name": "Search jobs",
-			"type": "n8n-nodes-thejobsapi.theJobsApi",
+			"type": "@thejobsapi/n8n-nodes-thejobsapi.theJobsApi",
 			"typeVersion": 1,
 			"position": [220, 0]
 		}
