@@ -8,7 +8,7 @@ import {
 	type INodeTypeDescription,
 	type JsonObject,
 } from 'n8n-workflow';
-import { jobGetFields, jobOperations, jobSearchFields } from './descriptions';
+import { accessFields, jobGetFields, jobOperations, jobSearchFields } from './descriptions';
 import { getJob, searchJobs } from './operations';
 
 export class TheJobsApi implements INodeType {
@@ -21,7 +21,8 @@ export class TheJobsApi implements INodeType {
 		},
 		group: ['input'],
 		version: 1,
-		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
+		subtitle:
+			'={{$parameter["access"] === "sample" ? "Sample US jobs" : $parameter["operation"] + ": " + $parameter["resource"]}}',
 		description:
 			'Search job postings in the United States, Canada, the United Kingdom, Australia and Germany',
 		defaults: {
@@ -34,6 +35,7 @@ export class TheJobsApi implements INodeType {
 			{
 				name: 'theJobsApi',
 				required: true,
+				displayOptions: { hide: { access: ['sample'] } },
 			},
 		],
 		properties: [
@@ -50,6 +52,7 @@ export class TheJobsApi implements INodeType {
 				],
 				default: 'job',
 			},
+			...accessFields,
 			...jobOperations,
 			...jobSearchFields,
 			...jobGetFields,
@@ -63,7 +66,8 @@ export class TheJobsApi implements INodeType {
 		for (let i = 0; i < items.length; i++) {
 			try {
 				const resource = this.getNodeParameter('resource', i) as string;
-				const operation = this.getNodeParameter('operation', i) as string;
+				const sample = this.getNodeParameter('access', i, 'account') === 'sample';
+				const operation = sample ? 'search' : (this.getNodeParameter('operation', i) as string);
 
 				if (resource !== 'job') {
 					throw new NodeOperationError(this.getNode(), `Unknown resource "${resource}"`, {
@@ -72,7 +76,7 @@ export class TheJobsApi implements INodeType {
 				}
 
 				if (operation === 'search') {
-					const jobs = await searchJobs.call(this, i);
+					const jobs = await searchJobs.call(this, i, sample);
 					for (const job of jobs) {
 						returnData.push({ json: job, pairedItem: { item: i } });
 					}

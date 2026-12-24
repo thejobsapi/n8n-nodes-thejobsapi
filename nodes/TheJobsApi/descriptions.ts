@@ -1,7 +1,86 @@
 import type { INodeProperties } from 'n8n-workflow';
 
-const showForSearch = { show: { resource: ['job'], operation: ['search'] } };
-const showForGet = { show: { resource: ['job'], operation: ['get'] } };
+const showForSearch = {
+	hide: { access: ['sample'] },
+	show: { resource: ['job'], operation: ['search'] },
+};
+const showForGet = {
+	hide: { access: ['sample'] },
+	show: { resource: ['job'], operation: ['get'] },
+};
+
+const showForSample = { show: { access: ['sample'] } };
+export const accessFields: INodeProperties[] = [
+	{
+		displayName: 'Access',
+		name: 'access',
+		type: 'options',
+		noDataExpression: true,
+		options: [
+			{
+				name: 'Try with Free Sample Jobs',
+				value: 'sample',
+				description: 'Use the shared US sample without credentials or account usage',
+			},
+			{
+				name: 'Connect Your Account',
+				value: 'account',
+				description: 'Use your API key for full search and lookup by ID',
+			},
+		],
+		default: 'account',
+	},
+	{
+		displayName:
+			'Sample jobs are shared US postings refreshed daily at midnight UTC. No API key is sent and no account usage is charged.',
+		name: 'sampleNotice',
+		type: 'notice',
+		default: '',
+		displayOptions: showForSample,
+	},
+	{
+		displayName: 'Sample Limit',
+		name: 'sampleLimit',
+		type: 'number',
+		default: 3,
+		typeOptions: { minValue: 1 },
+		displayOptions: showForSample,
+		description: 'Max number of sample results to return',
+	},
+	{
+		displayName: 'Sample Filters',
+		name: 'sampleFilters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
+		displayOptions: showForSample,
+		options: [
+			{
+				displayName: 'Remote',
+				name: 'remote',
+				type: 'boolean',
+				default: true,
+				description: 'Whether to include only remote jobs or only non-remote jobs',
+			},
+			{
+				displayName: 'State',
+				name: 'state',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. TX',
+				description: 'Two-letter US state code',
+			},
+			{
+				displayName: 'Title',
+				name: 'title',
+				type: 'string',
+				default: '',
+				placeholder: 'e.g. nurse',
+				description: 'Text to match anywhere in the job title',
+			},
+		],
+	},
+];
 
 export const jobOperations: INodeProperties[] = [
 	{
@@ -9,7 +88,7 @@ export const jobOperations: INodeProperties[] = [
 		name: 'operation',
 		type: 'options',
 		noDataExpression: true,
-		displayOptions: { show: { resource: ['job'] } },
+		displayOptions: { hide: { access: ['sample'] }, show: { resource: ['job'] } },
 		options: [
 			{
 				name: 'Get',
@@ -74,7 +153,7 @@ export const jobSearchFields: INodeProperties[] = [
 		displayName: 'Limit',
 		name: 'limit',
 		type: 'number',
-		displayOptions: { show: { ...showForSearch.show, returnAll: [false] } },
+		displayOptions: { ...showForSearch, show: { ...showForSearch.show, returnAll: [false] } },
 		typeOptions: { minValue: 1 },
 		default: 50,
 		description: 'Max number of results to return',

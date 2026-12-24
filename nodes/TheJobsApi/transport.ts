@@ -197,11 +197,11 @@ export async function theJobsApiRequest(
 	for (;;) {
 		let response: FullResponse;
 		try {
-			response = (await this.helpers.httpRequestWithAuthentication.call(
-				this,
-				CREDENTIAL_TYPE,
-				options,
-			)) as FullResponse;
+			response = (
+				path === '/v1/demo/jobs'
+					? await this.helpers.httpRequest(options)
+					: await this.helpers.httpRequestWithAuthentication.call(this, CREDENTIAL_TYPE, options)
+			) as FullResponse;
 		} catch (error) {
 			if (error instanceof NodeApiError) {
 				throw new NodeApiError(this.getNode(), error as unknown as JsonObject, { itemIndex });
@@ -265,6 +265,25 @@ export async function theJobsApiRequest(
 			}
 		}
 
+		if (path === '/v1/demo/jobs') {
+			const message =
+				isRecord(body) && typeof body.error === 'string'
+					? body.error
+					: 'Could not load the free US sample';
+			throw new NodeApiError(
+				this.getNode(),
+				{ status },
+				{
+					message,
+					httpCode: String(status),
+					itemIndex,
+					description:
+						retryAfterSeconds === undefined
+							? 'See https://thejobsapi.com/docs#us-preview'
+							: `Retry after ${retryAfterSeconds} seconds.`,
+				},
+			);
+		}
 		throw buildApiError(this, itemIndex, status, problem, retryAfterSeconds, notFoundMessage);
 	}
 }

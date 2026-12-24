@@ -105,6 +105,21 @@ function buildSearchQuery(context: IExecuteFunctions, itemIndex: number): IDataO
 	return qs;
 }
 
+function sampleQuery(context: IExecuteFunctions, itemIndex: number): IDataObject {
+	const filters = context.getNodeParameter('sampleFilters', itemIndex, {}) as IDataObject;
+	const title = text(filters.title);
+	const state = text(filters.state).toUpperCase();
+	if (title.length > 100)
+		fail(context, itemIndex, 'Use at most 100 characters for the sample title');
+	if (state && !/^[A-Z]{2}$/.test(state))
+		fail(context, itemIndex, 'Use a two-letter US state code');
+	const query: IDataObject = {};
+	if (title) query.title = title;
+	if (state) query.state = state;
+	if (typeof filters.remote === 'boolean') query.remote = filters.remote;
+	return query;
+}
+
 function addHint(context: IExecuteFunctions, message: string): void {
 	// Older n8n versions have no execution hints: the node still works there.
 	if (typeof context.addExecutionHints === 'function') {
@@ -119,13 +134,21 @@ function addHint(context: IExecuteFunctions, message: string): void {
 export async function searchJobs(
 	this: IExecuteFunctions,
 	itemIndex: number,
+	sample = false,
 ): Promise<IDataObject[]> {
-	const baseQuery = buildSearchQuery(this, itemIndex);
-	const options = this.getNodeParameter('options', itemIndex, {}) as IDataObject;
-	const returnAll = this.getNodeParameter('returnAll', itemIndex, false) === true;
+	const baseQuery = sample ? sampleQuery(this, itemIndex) : buildSearchQuery(this, itemIndex);
+	const options = sample ? {} : (this.getNodeParameter('options', itemIndex, {}) as IDataObject);
+	const returnAll = !sample && this.getNodeParameter('returnAll', itemIndex, false) === true;
 	const limit = returnAll
 		? Number.POSITIVE_INFINITY
-		: readPositiveInteger(this, itemIndex, 'Limit', this.getNodeParameter('limit', itemIndex, 50));
+		: readPositiveInteger(
+				this,
+				itemIndex,
+				'Limit',
+				sample
+					? this.getNodeParameter('sampleLimit', itemIndex, 3)
+					: this.getNodeParameter('limit', itemIndex, 50),
+			);
 	const maxRequests = readPositiveInteger(
 		this,
 		itemIndex,
@@ -148,11 +171,16 @@ export async function searchJobs(
 
 		const qs: IDataObject = {
 			...baseQuery,
-			limit: Math.min(MAX_PAGE_SIZE, limit - jobs.length),
+			limit: Math.min(sample ? 100 : MAX_PAGE_SIZE, limit - jobs.length),
 		};
 		if (cursor !== undefined) qs.cursor = cursor;
 
-		const page = await theJobsApiRequest.call(this, itemIndex, '/v1/jobs', qs);
+		const page = await theJobsApiRequest.call(
+			this,
+			itemIndex,
+			sample ? '/v1/demo/jobs' : '/v1/jobs',
+			qs,
+		);
 		requests++;
 
 		if (!isRecord(page) || !Array.isArray(page.jobs)) {
@@ -164,6 +192,12 @@ export async function searchJobs(
 			);
 		}
 
+		if (sample && requests === 1 && isRecord(page.sample) && typeof page.sample.size === 'number') {
+			addHint(
+				this,
+				`Searching a shared sample of ${page.sample.size} US jobs. It refreshes daily at midnight UTC.`,
+			);
+		}
 		for (const job of page.jobs as unknown[]) {
 			// One broken record must not lose the rest of the page.
 			if (!isRecord(job)) {

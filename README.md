@@ -4,7 +4,9 @@ Use The [Jobs API](https://thejobsapi.com) in n8n to search active job postings 
 
 The node covers the United States, Canada, the United Kingdom, Australia and Germany. Each result includes a link to the original posting on the employer's career site or hiring system, along with location, job type and salary when available.
 
-The Jobs API is a paid service with a [14-day free trial](https://thejobsapi.com/sign-up) (no card needed). See [pricing](https://thejobsapi.com/pricing) for the plans. This node is built and maintained by The Jobs API.
+Choose **Try with Free Sample Jobs** under **Access** to get three US jobs without a key or account. The [shared sample](https://thejobsapi.com/docs#us-preview) of 500 US jobs refreshes at midnight UTC. Filter by title, state code or remote status. Raise Sample Limit to request more results within the sample. This mode never uses saved credentials or your plan.
+
+Choose **Connect Your Account** for full search and lookup by ID. Existing workflows keep this setting. The full API has a [free 14-day trial](https://thejobsapi.com/sign-up) without a card, then requires a [subscription](https://thejobsapi.com/pricing). This node is built and maintained by The Jobs API.
 
 [n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/reference/license/) workflow automation platform.
 
@@ -33,7 +35,9 @@ Each job is returned as its own n8n item, in the shape described in the [job sea
 
 ## Credentials
 
-1. [Start a free trial](https://thejobsapi.com/sign-up) or sign in to The Jobs API.
+Only **Connect Your Account** needs a credential.
+
+1. [Start a free 14-day trial](https://thejobsapi.com/sign-up) or sign in to The Jobs API.
 2. Create a key on the [API keys](https://thejobsapi.com/dashboard/keys) page. The full key is shown once.
 3. In n8n, create a **The Jobs API** credential and paste the key into **API Key**.
 
@@ -104,6 +108,8 @@ Turn on **Settings → On Error → Continue** to receive the error as an item i
 The node is marked as usable as a tool, so an n8n AI Agent can search jobs or look one up by ID. Depending on your n8n version, a self-hosted instance may need community nodes allowed as tools first: see the [n8n community nodes documentation](https://docs.n8n.io/integrations/community-nodes/).
 
 ## Example workflow
+
+Import [Try free US sample jobs](examples/try-sample-jobs.json) and run it with the manual trigger. The workflow needs no credentials.
 
 [`examples/search-new-jobs.json`](https://github.com/thejobsapi/n8n-nodes-thejobsapi/blob/main/examples/search-new-jobs.json) searches for remote software engineering jobs in Canada first seen in the last 24 hours. Import it in n8n (**Workflows → Import from File**), choose your credential on the node and run it.
 

@@ -1,0 +1,42 @@
+{
+	"name": "The Jobs API · Try free US sample jobs",
+	"nodes": [
+		{
+			"parameters": {},
+			"id": "5a1c2f0e-6b1d-4c57-9a3e-1f2d3c4b5a60",
+			"name": "When clicking ‘Execute workflow’",
+			"type": "n8n-nodes-base.manualTrigger",
+			"typeVersion": 1,
+			"position": [0, 0]
+		},
+		{
+			"parameters": {
+				"resource": "job",
+				"access": "sample",
+				"sampleLimit": 3,
+				"sampleFilters": {}
+			},
+			"id": "8d4e7b21-3f6a-4e0b-b2c9-7a6f5e4d3c21",
+			"name": "Search jobs",
+			"type": "@thejobsapi/n8n-nodes-thejobsapi.theJobsApi",
+			"typeVersion": 1,
+			"position": [220, 0]
+		}
+	],
+	"connections": {
+		"When clicking ‘Execute workflow’": {
+			"main": [
+				[
+					{
+						"node": "Search jobs",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"active": false,
+	"settings": {},
+	"pinData": {}
+}
