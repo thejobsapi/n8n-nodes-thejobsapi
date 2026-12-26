@@ -1,3 +1,4 @@
+import { cityField } from './cities';
 import type { INodeProperties } from 'n8n-workflow';
 
 const showForSearch = {
@@ -55,6 +56,7 @@ export const accessFields: INodeProperties[] = [
 		default: {},
 		displayOptions: showForSample,
 		options: [
+			cityField,
 			{
 				displayName: 'Remote',
 				name: 'remote',
@@ -166,15 +168,7 @@ export const jobSearchFields: INodeProperties[] = [
 		displayOptions: showForSearch,
 		default: {},
 		options: [
-			{
-				displayName: 'City',
-				name: 'city',
-				type: 'string',
-				default: '',
-				placeholder: 'e.g. Toronto, ON',
-				description:
-					'A city in the chosen country, ideally with its state, province or region: "Houston, TX", "Glasgow, Scotland", "München"',
-			},
+			cityField,
 			{
 				displayName: 'Employment Types',
 				name: 'employmentTypes',

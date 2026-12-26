@@ -4,6 +4,7 @@ import {
 	sleep,
 	type IDataObject,
 	type IExecuteFunctions,
+	type IPollFunctions,
 	type IHttpRequestOptions,
 	type JsonObject,
 } from 'n8n-workflow';
@@ -97,7 +98,7 @@ function withDetail(message: string, detail: string | undefined): string {
 }
 
 function buildApiError(
-	context: IExecuteFunctions,
+	context: IExecuteFunctions | IPollFunctions,
 	itemIndex: number,
 	status: number,
 	problem: Problem,
@@ -174,7 +175,7 @@ function networkErrorCode(error: unknown): string | undefined {
  * times. Every other failure becomes a NodeApiError that says what to do next.
  */
 export async function theJobsApiRequest(
-	this: IExecuteFunctions,
+	this: IExecuteFunctions | IPollFunctions,
 	itemIndex: number,
 	path: string,
 	qs: IDataObject,

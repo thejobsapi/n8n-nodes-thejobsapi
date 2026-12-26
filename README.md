@@ -1,10 +1,10 @@
 # n8n-nodes-thejobsapi
 
-Use The [Jobs API](https://thejobsapi.com) in n8n to search active job postings or retrieve a job by ID.
+Use The [Jobs API](https://thejobsapi.com) in n8n to search active job postings, retrieve a job by ID or start a workflow when a new job appears.
 
 The node covers the United States, Canada, the United Kingdom, Australia and Germany. Each result includes a link to the original posting on the employer's career site or hiring system, along with location, job type and salary when available.
 
-Choose **Try with Free Sample Jobs** under **Access** to get three US jobs without a key or account. The [shared sample](https://thejobsapi.com/docs#us-preview) of 500 US jobs refreshes at midnight UTC. Filter by title, state code or remote status. Raise Sample Limit to request more results within the sample. This mode never uses saved credentials or your plan.
+Choose **Try with Free Sample Jobs** under **Access** to get three US jobs without a key or account. The [shared sample](https://thejobsapi.com/docs#us-preview) of 500 US jobs refreshes at midnight UTC. Filter by title, city, state code or remote status. Raise Sample Limit to request more results within the sample. This mode never uses saved credentials or your plan.
 
 Choose **Connect Your Account** for full search and lookup by ID. Existing workflows keep this setting. The full API has a [free 14-day trial](https://thejobsapi.com/sign-up) without a card, then requires a [subscription](https://thejobsapi.com/pricing). This node is built and maintained by The Jobs API.
 
@@ -32,6 +32,16 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 - **Get**: get one job by its ID, with its full description.
 
 Each job is returned as its own n8n item, in the shape described in the [job search reference](https://thejobsapi.com/docs/jobs).
+
+## The Jobs API Trigger
+
+Set **Poll Times** to the interval you want. Test a poll manually to preview one batch without advancing the saved position.
+
+- **New Job** watches a search. Type a city for suggestions and optionally enter a title. With an account, the first scheduled poll records the newest matching ID. Subsequent polls return newer matches. A busy search continues one page per poll until it reaches the previous boundary. Changing country or filters starts a fresh watch. Only currently active matches appear.
+- **Try with Free Sample Jobs** returns up to Batch Size jobs from the daily US sample on the first poll and skips IDs in the previous sample on later polls. The sample can change at midnight UTC. Sample items carry `job_source: sample`.
+- **Job Change** reads one country’s [changes feed](https://thejobsapi.com/docs/changes) using your account. Enter the `next_since` saved by your importer for that country. Entering 0 replays all retained history. Every event counts against your plan. Each job includes `change_seq`, `change_kind` and `change_at`. The trigger keeps the next position between polls. A new country or starting cursor resets the position.
+
+Each poll reads one page of up to 100 items. Choose a schedule and batch size that keep pace with incoming jobs. Use job IDs for repeatable writes. If a destination fails, retry that execution in n8n.
 
 ## Credentials
 
@@ -109,9 +119,16 @@ The node is marked as usable as a tool, so an n8n AI Agent can search jobs or lo
 
 ## Example workflow
 
-Import [Try free US sample jobs](examples/try-sample-jobs.json) and run it with the manual trigger. The workflow needs no credentials.
+Import [Try free US sample jobs](https://github.com/thejobsapi/n8n-nodes-thejobsapi/blob/main/examples/try-sample-jobs.json) and run it with the manual trigger. The workflow needs no credentials.
 
 [`examples/search-new-jobs.json`](https://github.com/thejobsapi/n8n-nodes-thejobsapi/blob/main/examples/search-new-jobs.json) searches for remote software engineering jobs in Canada first seen in the last 24 hours. Import it in n8n (**Workflows → Import from File**), choose your credential on the node and run it.
+
+### Sync a PostgreSQL job board
+
+1. Import [job-board-sync.json](https://github.com/thejobsapi/n8n-nodes-thejobsapi/blob/main/examples/job-board-sync.json). Run the CREATE TABLE statement in the workflow note once in your PostgreSQL database.
+2. Select a Postgres credential on **Sync board rows**. Run the sample twice. The same three IDs should still occupy only three rows.
+3. For a live board, choose **Connect Your Account**, **Job Change**, your country and your starting cursor. Adjust Batch Size and Poll Times before publishing. Show rows where `source = 'account' AND visible`. The JSON in `job` contains the posting and application link.
+4. The workflow saves edits and hides expired and excluded jobs. It ignores older events on replay. Choose **New Job** instead for an alerts workflow that only needs additions.
 
 More ideas, including a scheduled feed of new jobs into a sheet or database, are on [The Jobs API n8n page](https://thejobsapi.com/integrations/n8n).
 

@@ -1,0 +1,52 @@
+{
+	"name": "The Jobs API · Sync a PostgreSQL job board",
+	"active": false,
+	"settings": { "executionOrder": "v1" },
+	"nodes": [
+		{
+			"name": "Watch jobs",
+			"type": "@thejobsapi/n8n-nodes-thejobsapi.theJobsApiTrigger",
+			"typeVersion": 1,
+			"position": [0, 0],
+			"id": "271116b8-8e03-4960-beac-a5d36b5cf9d4",
+			"parameters": {
+				"pollTimes": { "item": [{ "mode": "everyHour" }] },
+				"access": "sample",
+				"event": "new",
+				"batchSize": 3,
+				"filters": {}
+			}
+		},
+		{
+			"name": "Sync board rows",
+			"type": "n8n-nodes-base.postgres",
+			"typeVersion": 2.9,
+			"position": [300, 0],
+			"id": "e86fabaf-bfd2-45bc-b218-150a6555cdfc",
+			"parameters": {
+				"resource": "database",
+				"operation": "executeQuery",
+				"query": "INSERT INTO thejobsapi_board (source, country, job_id, visible, last_seq, job)\nSELECT j->>'job_source', j->>'country', j->>'id', COALESCE(j->>'status' = 'active', false) AND COALESCE(j->>'change_kind', '') NOT IN ('expired','excluded'), (j->>'change_seq')::bigint, j\nFROM (SELECT $1::jsonb AS j) AS input\nON CONFLICT (source, country, job_id) DO UPDATE SET\n  visible = EXCLUDED.visible, last_seq = EXCLUDED.last_seq, job = EXCLUDED.job\nWHERE thejobsapi_board.last_seq IS NULL OR EXCLUDED.last_seq > thejobsapi_board.last_seq\nRETURNING source, country, job_id, visible, last_seq;",
+				"options": {
+					"queryBatching": "transaction",
+					"queryReplacement": "={{ [JSON.stringify($json)] }}"
+				}
+			}
+		},
+		{
+			"name": "Setup",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [-60, -390],
+			"id": "ea4c6c0b-187a-47ad-9a69-16204983b0e4",
+			"parameters": {
+				"width": 650,
+				"height": 350,
+				"content": "### Create this table once in PostgreSQL\n```sql\nCREATE TABLE thejobsapi_board (\n  source text, country text, job_id text, visible boolean NOT NULL,\n  last_seq bigint, job jsonb NOT NULL,\n  PRIMARY KEY (source, country, job_id)\n);\n```\nSelect a Postgres credential on **Sync board rows**. Test with three sample jobs. For live updates choose **Connect Your Account → Job Change**, a country and your saved next_since. Each event counts toward your plan. Set the batch size and schedule before publishing.\n\nShow only rows where `source = 'account' AND visible`. New Job alone tracks additions. Job Change also handles edits and removals."
+			}
+		}
+	],
+	"connections": {
+		"Watch jobs": { "main": [[{ "node": "Sync board rows", "type": "main", "index": 0 }]] }
+	}
+}

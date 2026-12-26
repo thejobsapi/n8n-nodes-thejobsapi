@@ -1,3 +1,4 @@
+import { cityMethods } from './cities';
 import {
 	NodeApiError,
 	NodeConnectionTypes,
@@ -12,6 +13,7 @@ import { accessFields, jobGetFields, jobOperations, jobSearchFields } from './de
 import { getJob, searchJobs } from './operations';
 
 export class TheJobsApi implements INodeType {
+	methods = cityMethods;
 	description: INodeTypeDescription = {
 		displayName: 'The Jobs API',
 		name: 'theJobsApi',

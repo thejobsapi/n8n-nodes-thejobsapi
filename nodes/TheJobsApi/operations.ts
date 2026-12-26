@@ -1,3 +1,4 @@
+import { cityValue } from './cities';
 import { NodeOperationError, type IDataObject, type IExecuteFunctions } from 'n8n-workflow';
 import { isRecord, theJobsApiRequest } from './transport';
 
@@ -78,7 +79,7 @@ function buildSearchQuery(context: IExecuteFunctions, itemIndex: number): IDataO
 	const title = text(filters.title);
 	if (title !== '') qs.title = title;
 
-	const city = text(filters.city);
+	const city = cityValue(filters.city);
 	if (city !== '') qs.city = city;
 
 	const regions = list(filters.regions);
@@ -115,6 +116,8 @@ function sampleQuery(context: IExecuteFunctions, itemIndex: number): IDataObject
 		fail(context, itemIndex, 'Use a two-letter US state code');
 	const query: IDataObject = {};
 	if (title) query.title = title;
+	const city = cityValue(filters.city);
+	if (city) query.city = city;
 	if (state) query.state = state;
 	if (typeof filters.remote === 'boolean') query.remote = filters.remote;
 	return query;

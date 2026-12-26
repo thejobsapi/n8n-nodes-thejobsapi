@@ -1,7 +1,7 @@
 {
 	"name": "@thejobsapi/n8n-nodes-thejobsapi",
-	"version": "0.1.0",
-	"description": "n8n community node for The Jobs API: search job postings in the United States, Canada, the United Kingdom, Australia and Germany",
+	"version": "0.2.0",
+	"description": "n8n community node for The Jobs API: search and track new job postings in the United States, Canada, the United Kingdom, Australia and Germany",
 	"license": "MIT",
 	"publishConfig": {
 		"access": "public",
@@ -52,7 +52,8 @@
 			"dist/credentials/TheJobsApi.credentials.js"
 		],
 		"nodes": [
-			"dist/nodes/TheJobsApi/TheJobsApi.node.js"
+			"dist/nodes/TheJobsApi/TheJobsApi.node.js",
+			"dist/nodes/TheJobsApi/TheJobsApiTrigger.node.js"
 		]
 	},
 	"devDependencies": {
